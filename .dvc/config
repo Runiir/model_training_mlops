@@ -1,0 +1,6 @@
+[core]
+    analytics = false
+    remote = local_artifacts
+
+['remote "local_artifacts"']
+    url = ./.dvc/storage

@@ -1,0 +1,24 @@
+dataset:
+  name: wine
+
+split:
+  test_size: 0.2
+  random_state: 42
+
+training:
+  experiment_name: wine-logreg
+  run_name: baseline-logistic-regression
+  random_state: 42
+
+model:
+  type: LogisticRegression
+  C: 1.0
+  max_iter: 500
+
+mlflow:
+  tracking_uri: file:./mlruns
+  artifact_path: model
+
+serving:
+  host: 0.0.0.0
+  port: 8080

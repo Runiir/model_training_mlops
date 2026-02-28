@@ -1,0 +1,59 @@
+stages:
+  prepare:
+    cmd: .venv/bin/python -m src.prepare_data
+    deps:
+      - src/prepare_data.py
+      - src/common.py
+    params:
+      - dataset
+      - split
+    outs:
+      - data/raw/wine.csv
+      - data/processed/train.csv
+      - data/processed/test.csv
+      - data/metadata/dataset_info.json
+
+  train:
+    cmd: .venv/bin/python -m src.train
+    deps:
+      - src/train.py
+      - src/common.py
+      - data/processed/train.csv
+      - data/metadata/dataset_info.json
+    params:
+      - training
+      - model
+      - mlflow
+    outs:
+      - models/model.joblib
+      - models/training_info.json
+
+  evaluate:
+    cmd: .venv/bin/python -m src.evaluate
+    deps:
+      - src/evaluate.py
+      - src/common.py
+      - models/model.joblib
+      - models/training_info.json
+      - data/processed/test.csv
+    params:
+      - mlflow
+    metrics:
+      - reports/metrics.json
+    outs:
+      - reports/classification_report.json
+      - reports/confusion_matrix.csv
+      - reports/predictions.csv
+
+  package:
+    cmd: .venv/bin/python -m src.package_model
+    deps:
+      - src/package_model.py
+      - src/common.py
+      - params.yaml
+      - models/model.joblib
+      - models/training_info.json
+      - reports/metrics.json
+      - reports/classification_report.json
+    outs:
+      - deployment/model_bundle

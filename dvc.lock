@@ -1,0 +1,160 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: .venv/bin/python -m src.prepare_data
+    deps:
+    - path: src/common.py
+      hash: md5
+      md5: ffe81e87d2713f4cafa10e992d766604
+      size: 2037
+    - path: src/prepare_data.py
+      hash: md5
+      md5: 31fcd7f98040330c0c971d65c187d779
+      size: 1920
+    params:
+      params.yaml:
+        dataset:
+          name: wine
+        split:
+          test_size: 0.2
+          random_state: 42
+    outs:
+    - path: data/metadata/dataset_info.json
+      hash: md5
+      md5: 774da5416b958ab82fb6038fed037da4
+      size: 564
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 0e2574029cf0631f5b2ca2969564bbf0
+      size: 2614
+    - path: data/processed/train.csv
+      hash: md5
+      md5: c01de754a52cef8f35d42dffac9145b8
+      size: 9822
+    - path: data/raw/wine.csv
+      hash: md5
+      md5: 44f321b4dc9a94bb77b85d1b6ab23180
+      size: 12260
+  train:
+    cmd: .venv/bin/python -m src.train
+    deps:
+    - path: data/metadata/dataset_info.json
+      hash: md5
+      md5: 774da5416b958ab82fb6038fed037da4
+      size: 564
+    - path: data/processed/train.csv
+      hash: md5
+      md5: c01de754a52cef8f35d42dffac9145b8
+      size: 9822
+    - path: src/common.py
+      hash: md5
+      md5: ffe81e87d2713f4cafa10e992d766604
+      size: 2037
+    - path: src/train.py
+      hash: md5
+      md5: 9675ff4faf2c28e3a387c667a9f5ee4e
+      size: 3796
+    params:
+      params.yaml:
+        mlflow:
+          tracking_uri: file:./mlruns
+          artifact_path: model
+        model:
+          type: LogisticRegression
+          C: 1.0
+          max_iter: 500
+        training:
+          experiment_name: wine-logreg
+          run_name: baseline-logistic-regression
+          random_state: 42
+    outs:
+    - path: models/model.joblib
+      hash: md5
+      md5: 7d42ac73e74c4d4897e46739fdf0d213
+      size: 2449
+    - path: models/training_info.json
+      hash: md5
+      md5: 7e105190adad0d065f62b35ab8a12d11
+      size: 1615
+  evaluate:
+    cmd: .venv/bin/python -m src.evaluate
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 0e2574029cf0631f5b2ca2969564bbf0
+      size: 2614
+    - path: models/model.joblib
+      hash: md5
+      md5: 7d42ac73e74c4d4897e46739fdf0d213
+      size: 2449
+    - path: models/training_info.json
+      hash: md5
+      md5: 7e105190adad0d065f62b35ab8a12d11
+      size: 1615
+    - path: src/common.py
+      hash: md5
+      md5: ffe81e87d2713f4cafa10e992d766604
+      size: 2037
+    - path: src/evaluate.py
+      hash: md5
+      md5: 19e444844877fa6bb94340e9e1b26fb6
+      size: 2711
+    params:
+      params.yaml:
+        mlflow:
+          tracking_uri: file:./mlruns
+          artifact_path: model
+    outs:
+    - path: reports/classification_report.json
+      hash: md5
+      md5: 3c23f1dc3d3ca4b1914501ee9acad35f
+      size: 669
+    - path: reports/confusion_matrix.csv
+      hash: md5
+      md5: a7fbd3d947e6e62f3cbe29d928d6ba5c
+      size: 63
+    - path: reports/metrics.json
+      hash: md5
+      md5: 3e35ce314dce572b61f69ab662311469
+      size: 109
+    - path: reports/predictions.csv
+      hash: md5
+      md5: bad9e910b8484973d22a148563952832
+      size: 158
+  package:
+    cmd: .venv/bin/python -m src.package_model
+    deps:
+    - path: models/model.joblib
+      hash: md5
+      md5: 7d42ac73e74c4d4897e46739fdf0d213
+      size: 2449
+    - path: models/training_info.json
+      hash: md5
+      md5: 7e105190adad0d065f62b35ab8a12d11
+      size: 1615
+    - path: params.yaml
+      hash: md5
+      md5: 95314d902adaa1b54cfa0eecb72c3266
+      size: 329
+    - path: reports/classification_report.json
+      hash: md5
+      md5: 3c23f1dc3d3ca4b1914501ee9acad35f
+      size: 669
+    - path: reports/metrics.json
+      hash: md5
+      md5: 3e35ce314dce572b61f69ab662311469
+      size: 109
+    - path: src/common.py
+      hash: md5
+      md5: ffe81e87d2713f4cafa10e992d766604
+      size: 2037
+    - path: src/package_model.py
+      hash: md5
+      md5: 44d53d56ee513946551c90eaca9e125d
+      size: 1827
+    outs:
+    - path: deployment/model_bundle
+      hash: md5
+      md5: c47b5987d5765f70771f69b5f1ae105a.dir
+      size: 6423
+      nfiles: 2
